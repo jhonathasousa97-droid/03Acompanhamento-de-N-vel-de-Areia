@@ -121,6 +121,21 @@
           </button>
 
           <button
+            id="btnOpenBackup"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-sky-500/25 hover:bg-sky-500/35 border border-sky-300/40 text-sky-100 text-xs sm:text-sm font-semibold transition cursor-pointer"
+            title="Backup completo e envio por e-mail (lembrete a cada 3 dias)"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Backup
+            <span id="backupDueDot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+
+          <button
             id="btnNewLoco"
             type="button"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-teal-950 font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer"
@@ -138,6 +153,18 @@
 
   <!-- Conteúdo Principal -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Aviso automático de backup a cada 3 dias -->
+    <div id="backupReminderBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
+      <div class="flex items-center gap-3 text-xs sm:text-sm text-amber-900">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+        <span><strong>Lembrete de backup:</strong> já se passaram 3 dias ou mais desde o último backup dos dados.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnBannerDoBackup" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">Fazer backup agora</button>
+        <button id="btnBannerDismissBackup" type="button" class="px-2.5 py-1.5 rounded-lg border border-amber-300 text-amber-800 hover:bg-amber-100 text-xs font-semibold cursor-pointer">Depois</button>
+      </div>
+    </div>
 
     <!-- Abas de Navegação: Lista vs Gráficos -->
     <nav class="flex items-center gap-2 border-b border-slate-200 pb-3" aria-label="Navegação principal">
@@ -658,6 +685,66 @@
     </div>
   </div>
 
+  <!-- Modal: Backup Completo (3 em 3 dias) e Envio por E-mail -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 fade-in space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Backup e E-mail</h3>
+            <p id="backupLastInfo" class="text-xs text-slate-500">Último backup: nunca realizado</p>
+          </div>
+        </div>
+        <button id="btnCloseBackupModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="inputBackupEmail" class="block text-xs font-semibold text-slate-700 mb-1">E-mail para receber o backup</label>
+          <input
+            id="inputBackupEmail"
+            type="email"
+            placeholder="seuemail@empresa.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+          />
+          <p class="text-[11px] text-slate-500 mt-1">O app lembra você automaticamente a cada <strong>3 dias</strong>.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button id="btnDownloadBackupJson" type="button" class="px-3.5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold shadow-sm cursor-pointer">
+            Baixar Backup (.json)
+          </button>
+          <button id="btnSendBackupEmail" type="button" class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm cursor-pointer">
+            Enviar por e-mail
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <span class="text-xs text-slate-600">Precisa recuperar dados antigos?</span>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+            Restaurar .json
+            <input id="inputRestoreBackup" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button id="btnFooterCloseBackup" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold cursor-pointer">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast de Notificação -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg fade-in">
     <span id="toastMsg">Salvo com sucesso!</span>
@@ -701,8 +788,8 @@
 
     const STORAGE_KEY = 'locomotivas_helper_areia_v1';
     const REF_STORAGE_KEY = 'locomotivas_helper_ref_table_v1';
-
-    // Dados exatos dos 19 registros pré-carregados (extraídos da foto original)
+    const BACKUP_META_KEY = 'locomotivas_helper_backup_meta_v1';
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
     const INITIAL_DATA = [
       { id: '1',  numero: '813',  data: '',      dd: 60,   de: 40,   t: 50,   situacao: 'Bom' },
       { id: '2',  numero: '814',  data: '',      dd: 70,   de: 70,   t: 70,   situacao: 'Bom' },
@@ -1850,6 +1937,98 @@
     }
 
     // =====================================================================
+    // 6B. BACKUP COMPLETO (.JSON), LEMBRETE DE 3 DIAS E ENVIO POR E-MAIL
+    // =====================================================================
+    function getBackupMeta() {
+      try {
+        const raw = localStorage.getItem(BACKUP_META_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return { lastBackupAt: 0, email: '' };
+    }
+
+    function saveBackupMeta(meta) {
+      try {
+        localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta));
+      } catch {}
+    }
+
+    function updateBackupReminderUI() {
+      const meta = getBackupMeta();
+      const infoEl = document.getElementById('backupLastInfo');
+      const dotEl = document.getElementById('backupDueDot');
+      const bannerEl = document.getElementById('backupReminderBanner');
+      const emailInput = document.getElementById('inputBackupEmail');
+
+      if (emailInput && meta.email && !emailInput.value) {
+        emailInput.value = meta.email;
+      }
+
+      if (infoEl) {
+        if (meta.lastBackupAt) {
+          const dt = new Date(meta.lastBackupAt);
+          infoEl.textContent = `Último backup: ${dt.toLocaleDateString('pt-BR')} às ${dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+        } else {
+          infoEl.textContent = 'Último backup: nunca realizado';
+        }
+      }
+
+      const isDue = !meta.lastBackupAt || (Date.now() - meta.lastBackupAt >= THREE_DAYS_MS);
+      if (dotEl) dotEl.classList.toggle('hidden', !isDue);
+      if (bannerEl) bannerEl.classList.toggle('hidden', !isDue);
+    }
+
+    function downloadBackupJson() {
+      const payload = {
+        app: 'Controle de Nível de Areia - Locomotivas do Helper',
+        exportedAt: new Date().toISOString(),
+        locomotivas,
+        referenceTable
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_areia_locomotivas_${getTodayFormatted().replace('/', '-')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      const meta = getBackupMeta();
+      const emailEl = document.getElementById('inputBackupEmail');
+      saveBackupMeta({
+        lastBackupAt: Date.now(),
+        email: (emailEl && emailEl.value.trim()) || meta.email || ''
+      });
+      updateBackupReminderUI();
+      showToast('Backup (.json) baixado com sucesso!');
+    }
+
+    function sendBackupByEmail() {
+      const emailEl = document.getElementById('inputBackupEmail');
+      const email = emailEl ? emailEl.value.trim() : '';
+      const meta = getBackupMeta();
+      saveBackupMeta({
+        lastBackupAt: Date.now(),
+        email: email || meta.email || ''
+      });
+      updateBackupReminderUI();
+
+      const lines = locomotivas.map(l => {
+        const st = getDisplayStatus(l);
+        return `• ${l.numero} (${l.data || '-'}) | DD: ${l.dd ?? '-'}% | DE: ${l.de ?? '-'}% | T: ${l.t ?? '-'}% | ${st}`;
+      }).join('\n');
+
+      const subject = encodeURIComponent(`Backup Controle de Areia - ${getTodayFormatted()}`);
+      const body = encodeURIComponent(
+        `Backup automático (resumo) - Controle de Nível de Areia\nData: ${new Date().toLocaleString('pt-BR')}\nTotal de locomotivas: ${locomotivas.length}\n\n${lines}\n\nLink do aplicativo: ${window.location.href}\n`
+      );
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
+      showToast('Abrindo seu aplicativo de e-mail com o backup...');
+    }
+
+    // =====================================================================
     // 7. INICIALIZAÇÃO DO APLICATIVO
     // =====================================================================
     document.addEventListener('DOMContentLoaded', () => {
@@ -1861,6 +2040,7 @@
       // Carrega e renderiza os 19 registros IMEDIATAMENTE (modo leitura por padrão)
       locomotivas = loadLocalData();
       updateEditModeUI();
+      updateBackupReminderUI();
 
       // Conecta em tempo real na nuvem (Firebase Firestore) sem bloquear a tela
       initCloudSync();
@@ -2075,6 +2255,58 @@
       });
 
       document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+
+      // Eventos do Modal de Backup
+      const backupModal = document.getElementById('backupModal');
+      function openBackupModal() {
+        updateBackupReminderUI();
+        backupModal.classList.remove('hidden');
+      }
+      function closeBackupModal() {
+        backupModal.classList.add('hidden');
+      }
+      document.getElementById('btnOpenBackup').addEventListener('click', openBackupModal);
+      document.getElementById('btnBannerDoBackup').addEventListener('click', openBackupModal);
+      document.getElementById('btnBannerDismissBackup').addEventListener('click', () => {
+        document.getElementById('backupReminderBanner').classList.add('hidden');
+      });
+      document.getElementById('btnCloseBackupModal').addEventListener('click', closeBackupModal);
+      document.getElementById('btnFooterCloseBackup').addEventListener('click', closeBackupModal);
+      document.getElementById('btnDownloadBackupJson').addEventListener('click', downloadBackupJson);
+      document.getElementById('btnSendBackupEmail').addEventListener('click', sendBackupByEmail);
+      document.getElementById('inputRestoreBackup').addEventListener('change', (e) => {
+        if (!requireEditPermission()) {
+          e.target.value = '';
+          return;
+        }
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (Array.isArray(parsed.locomotivas)) {
+              locomotivas = parsed.locomotivas;
+              saveLocalData(locomotivas);
+              locomotivas.forEach(item => saveLocoToCloud(item));
+            }
+            if (Array.isArray(parsed.referenceTable) && parsed.referenceTable.length > 0) {
+              referenceTable = parsed.referenceTable;
+              saveLocalRefTable(referenceTable);
+              saveRefTableToCloud(referenceTable);
+            }
+            renderAll();
+            populateReferenceUI();
+            closeBackupModal();
+            showToast('Backup restaurado e sincronizado na nuvem!');
+          } catch {
+            showToast('Arquivo de backup inválido.');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
 
       document.getElementById('btnCancelDelete').addEventListener('click', closeDeleteModal);
       document.getElementById('btnConfirmDelete').addEventListener('click', () => {
