@@ -2425,7 +2425,6 @@
           canEdit = false;
           editingRefId = null;
           isAddingRefRow = false;
-          try { localStorage.removeItem(REMEMBER_DEVICE_KEY); } catch {}
           updateEditModeUI();
           showToast('Edição bloqueada (modo leitura ativado).');
         } else {
